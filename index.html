@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Bar Ryba 2.0 — Cheb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════════ */
+:root {
+  --ink:     #04080f;
+  --deep:    #070d1a;
+  --ocean:   #0a1628;
+  --wave:    #0e2a4a;
+  --aqua:    #00c9b1;
+  --cyan:    #00e5ff;
+  --teal:    #0097a7;
+  --neon:    #39ff8f;
+  --silver:  #b8cce0;
+  --fog:     #6a8fad;
+  --white:   #f0f8ff;
+  --cream:   #e8f4f0;
+  --font-d:  'Syne', sans-serif;
+  --font-b:  'Playfair Display', serif;
+  --font-ui: 'Outfit', sans-serif;
+  --r: 0.75rem;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; overflow-x:hidden; }
+body {
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--font-ui);
+  overflow-x: hidden;
+  cursor: none;
+}
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; }
+img { max-width: 100%; }
+
+/* ═══════════════════════════════════════════
+   CUSTOM CURSOR
+═══════════════════════════════════════════ */
+#cur {
+  position: fixed; z-index: 9999;
+  width: 10px; height: 10px;
+  background: var(--aqua);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+  transition: transform .08s, width .25s, height .25s;
+  mix-blend-mode: difference;
+}
+#curR {
+  position: fixed; z-index: 9998;
+  width: 38px; height: 38px;
+  border: 1.5px solid rgba(0,201,177,.45);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+  transition: transform .18s ease, width .3s, height .3s, border-color .3s;
+}
+body:has(a:hover) #cur,
+body:has(button:hover) #cur { width:18px; height:18px; }
+body:has(a:hover) #curR,
+body:has(button:hover) #curR { width:56px; height:56px; border-color: var(--aqua); }
+@media (hover:none) { #cur,#curR { display:none; } body { cursor:default; } }
+
+/* ═══════════════════════════════════════════
+   INTRO SCREEN
+═══════════════════════════════════════════ */
+#intro {
+  position: fixed; inset: 0; z-index: 1000;
+  background: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* water shimmer bg */
+.intro-water {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 100% 60% at 50% 100%, rgba(0,201,177,.15) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 20% 80%, rgba(0,151,167,.08) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 80% 70%, rgba(0,229,255,.06) 0%, transparent 50%);
+  animation: waterPulse 4s ease-in-out infinite alternate;
+}
+@keyframes waterPulse {
+  from { opacity:.6; transform:scaleY(.97); }
+  to   { opacity:1;  transform:scaleY(1.03); }
+}
+
+/* water lines */
+.intro-lines {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+}
+.wline {
+  position: absolute; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,201,177,.18), transparent);
+  width: 100%; animation: wlineAnim linear infinite;
+  transform-origin: left;
+}
+@keyframes wlineAnim {
+  0% { opacity:0; transform:translateX(-100%) scaleX(.5); }
+  30% { opacity:1; }
+  70% { opacity:1; }
+  100% { opacity:0; transform:translateX(100%) scaleX(.5); }
+}
+
+/* SVG fish animation */
+#introFishWrap {
+  position: relative; z-index: 3;
+  animation: fishSwim 3s cubic-bezier(.16,1,.3,1) forwards;
+  opacity: 0;
+}
+@keyframes fishSwim {
+  0%   { opacity:0; transform:translateX(-120px) scaleX(.7); }
+  30%  { opacity:1; }
+  70%  { transform:translateX(0) scaleX(1); }
+  100% { opacity:1; transform:translateX(0) scaleX(1); }
+}
+
+.intro-fish-svg {
+  width: clamp(180px, 30vw, 280px);
+  filter: drop-shadow(0 0 30px rgba(0,201,177,.7)) drop-shadow(0 0 80px rgba(0,229,255,.3));
+  animation: fishWiggle 2s ease-in-out infinite;
+}
+@keyframes fishWiggle {
+  0%,100% { transform:rotate(-2deg) translateY(0); }
+  50%      { transform:rotate(2deg) translateY(-8px); }
+}
+
+.intro-logo-text {
+  position: relative; z-index: 3;
+  text-align: center;
+  margin-top: 32px;
+  opacity: 0;
+  animation: fadeUp .9s ease 1.2s forwards;
+}
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(24px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.intro-logo-text .iname {
+  font-family: var(--font-d);
+  font-weight: 800;
+  font-size: clamp(38px, 9vw, 88px);
+  letter-spacing: .08em;
+  color: var(--white);
+  line-height: 1;
+  display: block;
+}
+.intro-logo-text .iname span { color: var(--aqua); }
+.intro-logo-text .isub {
+  font-family: var(--font-ui);
+  font-size: clamp(10px, 1.6vw, 13px);
+  letter-spacing: .5em;
+  color: var(--fog);
+  text-transform: uppercase;
+  display: block;
+  margin-top: 10px;
+}
+
+.intro-enter {
+  position: relative; z-index: 3;
+  margin-top: 52px;
+  opacity: 0;
+  animation: fadeUp .8s ease 2s forwards;
+  font-family: var(--font-d);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .35em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--aqua);
+  border: none;
+  padding: 17px 52px;
+  cursor: none;
+  transition: background .3s, transform .3s, box-shadow .3s;
+  clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+}
+.intro-enter:hover {
+  background: var(--cyan);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(0,201,177,.5);
+}
+
+/* Bubbles */
+.bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(0,201,177,.12);
+  border: 1px solid rgba(0,201,177,.2);
+  animation: bubbleRise linear infinite;
+  pointer-events: none;
+}
+@keyframes bubbleRise {
+  0%   { opacity:0; transform:translateY(0) scale(.5); }
+  20%  { opacity:1; }
+  100% { opacity:0; transform:translateY(-600px) scale(1.2) translateX(var(--bx)); }
+}
+
+/* Intro bottom bar */
+.intro-bot {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--teal), var(--aqua), var(--cyan), var(--aqua), var(--teal), transparent);
+  animation: botGlow 2s ease infinite alternate;
+}
+@keyframes botGlow { from{opacity:.4} to{opacity:1} }
+
+/* Fade out */
+#intro.out {
+  animation: introOut .9s cubic-bezier(.7,0,.3,1) forwards;
+  pointer-events: none;
+}
+@keyframes introOut {
+  0%   { opacity:1; transform:scale(1); filter:blur(0); }
+  100% { opacity:0; transform:scale(1.1); filter:blur(12px); }
+}
+
+/* ═══════════════════════════════════════════
+   PERSISTENT WATER BACKGROUND
+═══════════════════════════════════════════ */
+#bgWater {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 60% at 0% 100%, rgba(0,151,167,.07) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 100% 50%, rgba(0,201,177,.05) 0%, transparent 60%),
+    radial-gradient(ellipse 100% 40% at 50% 100%, rgba(0,97,140,.12) 0%, transparent 70%);
+}
+#bgWater canvas {
+  width: 100%; height: 100%;
+  opacity: .35;
+}
+
+/* ═══════════════════════════════════════════
+   MAIN WRAP
+═══════════════════════════════════════════ */
+#main {
+  opacity: 0;
+  transition: opacity .8s ease .1s;
+  position: relative; z-index: 1;
+}
+#main.vis { opacity: 1; }
+
+/* ═══════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════ */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px clamp(16px,5vw,60px);
+  transition: background .4s, backdrop-filter .4s, border .4s;
+}
+#nav.scrolled {
+  background: rgba(4,8,15,.9);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(0,201,177,.12);
+}
+
+.nav-logo {
+  font-family: var(--font-d);
+  font-weight: 800;
+  font-size: clamp(18px, 2.5vw, 24px);
+  letter-spacing: .1em;
+  color: var(--white);
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-logo .fish-icon { font-size: 1.3em; filter: drop-shadow(0 0 8px var(--aqua)); }
+.nav-logo span { color: var(--aqua); }
+
+.nav-links {
+  display: flex; gap: clamp(16px,2.5vw,36px); list-style: none;
+}
+.nav-links a {
+  font-family: var(--font-d);
+  font-size: 11px; font-weight: 600;
+  letter-spacing: .25em; text-transform: uppercase;
+  color: var(--fog);
+  transition: color .3s;
+  position: relative; padding-bottom: 4px;
+}
+.nav-links a::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:1px;
+  background: var(--aqua); transform:scaleX(0); transition:transform .3s;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-links a:hover::after { transform:scaleX(1); }
+
+.lang-row {
+  display: flex; gap: 4px; align-items: center;
+}
+.lb {
+  font-family: var(--font-d); font-size: 10px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--fog); background: transparent;
+  border: 1px solid transparent;
+  padding: 5px 9px; cursor: none; transition: all .2s;
+}
+.lb.on { color: var(--aqua); border-color: rgba(0,201,177,.4); }
+.lb:hover { color: var(--white); }
+
+/* burger */
+.brg {
+  display: none; flex-direction: column; gap: 5px;
+  background: none; border: none; cursor: none; padding: 4px;
+}
+.brg span {
+  display: block; width: 22px; height: 2px;
+  background: var(--cream); transition: all .3s; border-radius: 2px;
+}
+.brg.on span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+.brg.on span:nth-child(2) { opacity:0; }
+.brg.on span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+
+/* mobile menu */
+#mob {
+  display: none; position: fixed; inset: 0; z-index: 490;
+  background: rgba(4,8,15,.97);
+  flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+}
+#mob.on { display: flex; }
+#mob a {
+  font-family: var(--font-d); font-size: clamp(28px,7vw,48px);
+  font-weight: 800; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--white); transition: color .3s;
+}
+#mob a:hover { color: var(--aqua); }
+#mob .lang-row { margin-top: 16px; }
+
+@media (max-width:760px) {
+  .nav-links, .nav-links + .lang-row { display: none; }
+  .brg { display: flex; }
+}
+
+/* ═══════════════════════════════════════════
+   LANG SHOW/HIDE
+═══════════════════════════════════════════ */
+[data-l] { display: none !important; }
+[data-l].la { display: revert !important; }
+[data-li] { display: none !important; }
+[data-li].la { display: inline !important; }
+
+/* ═══════════════════════════════════════════
+   SECTIONS GENERIC
+═══════════════════════════════════════════ */
+section { position: relative; z-index: 1; }
+
+.pad {
+  padding: clamp(70px,12vw,150px) clamp(16px,6vw,90px);
+}
+
+/* section label */
+.s-label {
+  font-family: var(--font-d); font-size: 10px; font-weight: 700;
+  letter-spacing: .5em; text-transform: uppercase;
+  color: var(--aqua); margin-bottom: 16px;
+  display: flex; align-items: center; gap: 14px;
+}
+.s-label::before {
+  content:''; display:block; width:32px; height:1px; background: var(--aqua);
+}
+
+/* section heading */
+.s-h {
+  font-family: var(--font-d);
+  font-size: clamp(36px,6vw,74px);
+  font-weight: 800; line-height: .95;
+  color: var(--white); letter-spacing: .03em;
+}
+.s-h .hl { color: var(--aqua); }
+.s-h .hi { font-family: var(--font-b); font-weight: 400; font-style: italic; color: var(--silver); }
+
+.s-sub {
+  font-size: clamp(14px,1.7vw,17px);
+  font-weight: 300; color: var(--fog);
+  line-height: 1.75; max-width: 520px;
+  margin-top: 18px;
+}
+
+/* reveal anim */
+.rv {
+  opacity:0; transform:translateY(36px);
+  transition: opacity .85s ease, transform .85s ease;
+}
+.rv.in { opacity:1; transform:translateY(0); }
+.rv.d1 { transition-delay:.1s; }
+.rv.d2 { transition-delay:.2s; }
+.rv.d3 { transition-delay:.3s; }
+.rv.d4 { transition-delay:.4s; }
+.rv.d5 { transition-delay:.5s; }
+
+/* ═══════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════ */
+#hero {
+  min-height: 100svh;
+  display: flex; align-items: flex-end;
+  padding: 0 clamp(16px,6vw,90px) clamp(50px,10vw,110px);
+  position: relative; overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(to right, rgba(4,8,15,.92) 35%, rgba(4,8,15,.45) 100%),
+    url('https://images.unsplash.com/photo-1566417713940-fe7c737a9ef2?w=1800&q=80') center/cover no-repeat;
+}
+.hero-bg::after {
+  content:''; position:absolute; inset:0;
+  background: linear-gradient(to top, var(--ink) 0%, transparent 45%);
+}
+
+/* animated water overlay on hero */
+.hero-water-overlay {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 60%, rgba(0,201,177,.04) 100%);
+  animation: heroWave 6s ease-in-out infinite alternate;
+}
+@keyframes heroWave {
+  from { background-position: 0 0; opacity:.7; }
+  to   { background-position: 0 20px; opacity:1; }
+}
+
+.hero-noise {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+  opacity: .4;
+}
+
+/* floating fish in hero bg */
+.hero-fishbg {
+  position: absolute; right: -40px; top: 50%; transform: translateY(-60%);
+  font-size: clamp(180px, 25vw, 320px);
+  opacity: .04;
+  filter: blur(2px);
+  animation: heroFishDrift 8s ease-in-out infinite alternate;
+  pointer-events: none; user-select: none;
+  line-height: 1;
+}
+@keyframes heroFishDrift {
+  from { transform:translateY(-60%) translateX(0); }
+  to   { transform:translateY(-55%) translateX(-20px); }
+}
+
+.hero-cont { position: relative; z-index: 2; max-width: 740px; }
+
+.hero-tag {
+  font-family: var(--font-d); font-size: clamp(9px,1.3vw,11px);
+  font-weight: 700; letter-spacing: .5em; text-transform: uppercase;
+  color: var(--aqua); display: flex; align-items: center; gap: 14px;
+  margin-bottom: 22px; opacity:0; animation: fadeUp .8s ease .2s forwards;
+}
+.hero-tag::before { content:''; display:block; width:36px; height:1px; background:var(--aqua); }
+
+.hero-h1 {
+  font-family: var(--font-d); font-weight: 800;
+  font-size: clamp(54px,10vw,120px);
+  line-height: .9; color: var(--white);
+  margin-bottom: 10px;
+  opacity:0; animation: fadeUp 1s ease .35s forwards;
+}
+.hero-h1 .fish-num {
+  font-family: var(--font-b); font-style: italic;
+  font-size: .55em; font-weight: 400; color: var(--aqua);
+  vertical-align: super; line-height: 1;
+}
+
+.hero-tagline {
+  font-family: var(--font-b); font-style: italic;
+  font-size: clamp(18px,2.5vw,26px); font-weight: 400;
+  color: var(--silver); margin-bottom: 28px;
+  opacity:0; animation: fadeUp .8s ease .55s forwards;
+}
+
+.hero-desc {
+  font-size: clamp(14px,1.6vw,17px); font-weight: 300;
+  color: rgba(176,204,224,.75); line-height: 1.8;
+  max-width: 480px; margin-bottom: 44px;
+  opacity:0; animation: fadeUp .8s ease .7s forwards;
+}
+
+.hero-cta {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  opacity:0; animation: fadeUp .8s ease .88s forwards;
+}
+
+.btn-a {
+  font-family: var(--font-d); font-size: 11px; font-weight: 700;
+  letter-spacing: .3em; text-transform: uppercase;
+  color: var(--ink); background: var(--aqua);
+  border: none; padding: 17px 42px; cursor: none;
+  display: inline-flex; align-items: center; gap: 10px;
+  transition: all .3s; clip-path: polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+  position: relative; overflow: hidden;
+}
+.btn-a::before {
+  content:''; position:absolute; inset:0; background:var(--cyan);
+  transform:scaleX(0); transform-origin:left; transition:transform .3s; z-index:0;
+}
+.btn-a:hover { transform:translateY(-3px); box-shadow:0 10px 35px rgba(0,201,177,.45); }
+.btn-a:hover::before { transform:scaleX(1); }
+.btn-a > * { position:relative; z-index:1; }
+
+.btn-b {
+  font-family: var(--font-d); font-size: 11px; font-weight: 700;
+  letter-spacing: .3em; text-transform: uppercase;
+  color: var(--cream); background: transparent;
+  border: 1px solid rgba(176,204,224,.3);
+  padding: 17px 42px; cursor: none;
+  display: inline-block; transition: all .3s;
+  clip-path: polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+}
+.btn-b:hover { border-color: var(--aqua); color: var(--aqua); transform:translateY(-3px); }
+
+/* hero hours strip */
+.hero-hours {
+  position: absolute; bottom: clamp(50px,10vw,110px); right: clamp(16px,5vw,60px);
+  z-index: 2; text-align: right;
+  opacity:0; animation: fadeUp .8s ease 1.1s forwards;
+}
+.hours-open {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,201,177,.1); border: 1px solid rgba(0,201,177,.25);
+  padding: 8px 16px; margin-bottom: 10px;
+}
+.dot-live {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--neon); box-shadow: 0 0 8px var(--neon);
+  animation: blink 1.8s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+.hours-open span { font-family: var(--font-d); font-size: 10px; font-weight: 700; letter-spacing:.2em; color:var(--white); text-transform:uppercase; }
+.hours-grid {
+  font-family: var(--font-d); font-size: 9px; font-weight: 600;
+  letter-spacing:.15em; color: var(--fog); line-height: 2;
+}
+
+/* hero scroll */
+.scr {
+  position: absolute; right: clamp(16px,4vw,50px); top: 50%;
+  transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  opacity:0; animation: fadeUp .8s ease 1.3s forwards;
+}
+.scr-line {
+  width: 1px; height: 55px;
+  background: linear-gradient(to bottom, var(--aqua), transparent);
+  animation: scrAnim 2.2s ease infinite;
+}
+@keyframes scrAnim {
+  0%   { transform:scaleY(0); transform-origin:top; }
+  48%  { transform:scaleY(1); transform-origin:top; }
+  49%  { transform-origin:bottom; }
+  100% { transform:scaleY(0); transform-origin:bottom; }
+}
+.scr span { font-family:var(--font-d); font-size:9px; font-weight:700; letter-spacing:.35em; color:var(--fog); text-transform:uppercase; writing-mode:vertical-rl; }
+
+@keyframes fadeUp {
+  from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)}
+}
+
+/* ═══════════════════════════════════════════
+   DIVIDER
+═══════════════════════════════════════════ */
+.dv {
+  height: 1px; margin: 0 clamp(16px,6vw,90px);
+  background: linear-gradient(90deg, transparent, rgba(0,201,177,.2) 30%, rgba(0,229,255,.3) 50%, rgba(0,201,177,.2) 70%, transparent);
+}
+
+/* ═══════════════════════════════════════════
+   ADVANTAGES
+═══════════════════════════════════════════ */
+#adv { background: rgba(255,255,255,.01); }
+
+.adv-head {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 40px; margin-bottom: clamp(50px,8vw,90px);
+  align-items: end;
+}
+@media (max-width:700px) { .adv-head { grid-template-columns:1fr; } }
+
+.adv-bg-num {
+  font-family: var(--font-d); font-weight: 800;
+  font-size: clamp(90px,16vw,180px);
+  color: rgba(0,201,177,.05); line-height: 1;
+  margin-bottom: -50px; letter-spacing: -.05em; pointer-events:none;
+}
+
+.adv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 2px;
+}
+
+.adv-c {
+  padding: clamp(28px,4vw,48px);
+  background: rgba(255,255,255,.018);
+  border: 1px solid rgba(0,201,177,.08);
+  position: relative; overflow: hidden;
+  transition: all .4s; cursor: none;
+}
+.adv-c::before {
+  content:''; position:absolute; inset:0;
+  background: linear-gradient(135deg, rgba(0,201,177,.06), transparent 60%);
+  opacity:0; transition:opacity .4s;
+}
+.adv-c::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, var(--teal), var(--aqua), var(--cyan));
+  transform:scaleX(0); transition:transform .4s;
+}
+.adv-c:hover { transform:translateY(-5px); border-color:rgba(0,201,177,.25); }
+.adv-c:hover::before { opacity:1; }
+.adv-c:hover::after { transform:scaleX(1); }
+
+.adv-ico { font-size: 30px; margin-bottom: 20px; display:block; }
+.adv-n {
+  font-family:var(--font-d); font-weight:800; font-size:60px;
+  color:rgba(0,201,177,.08); line-height:1;
+  position:absolute; top:16px; right:22px; letter-spacing:-.02em;
+}
+.adv-t {
+  font-family:var(--font-d); font-size:clamp(18px,2.2vw,24px);
+  font-weight:700; letter-spacing:.05em; color:var(--white);
+  margin-bottom:10px;
+}
+.adv-tx { font-size: clamp(13px,1.4vw,15px); font-weight:300; color:var(--fog); line-height:1.75; }
+
+/* ═══════════════════════════════════════════
+   SERVICES
+═══════════════════════════════════════════ */
+#srv {}
+
+.srv-layout {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: clamp(40px,6vw,80px); align-items: start;
+}
+@media (max-width:860px) { .srv-layout { grid-template-columns:1fr; } }
+
+.srv-list { display:flex; flex-direction:column; }
+
+.srv-item {
+  border-top: 1px solid rgba(0,201,177,.12);
+  padding: 26px 0;
+  display: flex; align-items: flex-start; gap: 20px;
+  cursor: none; transition: all .3s;
+}
+.srv-item:hover .srv-t { color: var(--aqua); }
+.srv-item:hover .srv-arr { transform:translateX(8px); opacity:1; color:var(--aqua); }
+.srv-n { font-family:var(--font-d); font-size:12px; font-weight:700; color:var(--aqua); min-width:24px; padding-top:3px; letter-spacing:.1em; }
+.srv-inf { flex:1; }
+.srv-t { font-family:var(--font-d); font-size:clamp(18px,2.3vw,26px); font-weight:700; letter-spacing:.05em; color:var(--white); margin-bottom:7px; transition:color .3s; }
+.srv-d { font-size:13px; font-weight:300; color:var(--fog); line-height:1.65; }
+.srv-arr { font-size:18px; opacity:.25; transition:all .3s; padding-top:3px; color:var(--silver); }
+
+/* visual side */
+.srv-vis { position:sticky; top:90px; }
+.srv-img {
+  width:100%; aspect-ratio:4/5;
+  background: url('https://images.unsplash.com/photo-1470338745628-171cf53de3a8?w=900&q=80') center/cover no-repeat;
+  position:relative; overflow:hidden;
+}
+.srv-img::after {
+  content:''; position:absolute; inset:0;
+  background: linear-gradient(to bottom, transparent 45%, rgba(4,8,15,.8));
+}
+.srv-img::before {
+  content:''; position:absolute; inset:0;
+  background: linear-gradient(135deg, rgba(0,201,177,.15), transparent 50%);
+}
+.srv-cap {
+  position:absolute; bottom:28px; left:28px; right:28px; z-index:2;
+  font-family:var(--font-d); font-weight:800;
+  font-size:clamp(24px,3.5vw,38px);
+  color:var(--white); letter-spacing:.1em; line-height:1.1;
+}
+.srv-cap span { color:var(--aqua); display:block; }
+
+/* ═══════════════════════════════════════════
+   MENU / ASSORTMENT
+═══════════════════════════════════════════ */
+#menu { background: rgba(255,255,255,.015); }
+
+.tabs {
+  display:flex; gap:0; overflow-x:auto; scrollbar-width:none;
+  border-bottom: 1px solid rgba(0,201,177,.15);
+  margin-bottom: clamp(36px,6vw,65px);
+}
+.tabs::-webkit-scrollbar { display:none; }
+.tab {
+  font-family:var(--font-d); font-size:clamp(11px,1.5vw,14px);
+  font-weight:700; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--fog); background:transparent; border:none;
+  padding: 15px clamp(14px,3vw,30px); cursor:none; transition:all .3s;
+  border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap;
+}
+.tab.on { color:var(--aqua); border-bottom-color:var(--aqua); }
+.tab:hover { color:var(--white); }
+
+.tc { display:none; }
+.tc.on { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:2px; }
+
+.mi {
+  padding: clamp(18px,3vw,30px);
+  border: 1px solid rgba(0,201,177,.07);
+  background: rgba(255,255,255,.012);
+  display:flex; justify-content:space-between; align-items:flex-start; gap:14px;
+  transition: all .3s; cursor:none;
+}
+.mi:hover { background:rgba(0,201,177,.04); border-color:rgba(0,201,177,.2); }
+.mi:hover .mi-n { color:var(--aqua); }
+.mi-inf {}
+.mi-n { font-family:var(--font-d); font-size:clamp(14px,1.8vw,20px); font-weight:700; letter-spacing:.04em; color:var(--white); margin-bottom:5px; transition:color .3s; }
+.mi-d { font-size:12px; font-weight:300; color:var(--fog); line-height:1.5; }
+.mi-p { font-family:var(--font-d); font-size:clamp(16px,2vw,22px); font-weight:800; color:var(--aqua); white-space:nowrap; letter-spacing:.05em; }
+
+/* ═══════════════════════════════════════════
+   CONTACT
+═══════════════════════════════════════════ */
+#ct {}
+
+.ct-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap: clamp(36px,6vw,90px);
+  padding-bottom: clamp(60px,10vw,110px);
+  border-bottom: 1px solid rgba(0,201,177,.12);
+}
+@media (max-width:660px) { .ct-grid { grid-template-columns:1fr; } }
+
+.ct-lbl { font-family:var(--font-ui); font-size:9px; letter-spacing:.45em; color:var(--aqua); text-transform:uppercase; margin-bottom:7px; }
+.ct-val { font-family:var(--font-b); font-size:clamp(15px,1.9vw,19px); font-weight:400; color:var(--cream); line-height:1.6; }
+.ct-val a { color:var(--cream); transition:color .3s; }
+.ct-val a:hover { color:var(--aqua); }
+.ct-row { margin-bottom:28px; }
+
+/* hours table */
+.ht { display:grid; grid-template-columns:1fr 1fr; gap:4px 18px; }
+.ht-d { font-family:var(--font-d); font-size:12px; font-weight:600; letter-spacing:.1em; color:var(--fog); }
+.ht-t { font-family:var(--font-d); font-size:12px; font-weight:700; color:var(--white); }
+.ht-t.open { color:var(--neon); }
+
+.map-box {
+  aspect-ratio:4/3; background:var(--wave);
+  border:1px solid rgba(0,201,177,.15); overflow:hidden; position:relative;
+}
+.map-box iframe { width:100%; height:100%; border:none; filter:grayscale(1) brightness(.7) sepia(.3) hue-rotate(160deg); }
+.map-box::after {
+  content:''; position:absolute; inset:0;
+  border:1px solid rgba(0,201,177,.25); pointer-events:none;
+  box-shadow: inset 0 0 30px rgba(0,201,177,.04);
+}
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer {
+  padding: 36px clamp(16px,6vw,90px);
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
+  border-top: none;
+}
+.ft-logo {
+  font-family:var(--font-d); font-weight:800; font-size:18px;
+  color:var(--white); letter-spacing:.1em; display:flex; align-items:center; gap:8px;
+}
+.ft-logo span { color:var(--aqua); }
+.ft-copy { font-family:var(--font-d); font-size:10px; font-weight:600; letter-spacing:.15em; color:var(--fog); text-transform:uppercase; }
+.ft-social { display:flex; gap:12px; }
+.ft-social a {
+  width:36px; height:36px; border:1px solid rgba(0,201,177,.2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; color:var(--fog); transition:all .3s;
+}
+.ft-social a:hover { border-color:var(--aqua); color:var(--aqua); transform:translateY(-2px); }
+
+/* ═══════════════════════════════════════════
+   UTILITY
+═══════════════════════════════════════════ */
+.tac { text-align:center; }
+.flex-c { display:flex; align-items:center; justify-content:center; }
+.mt8 { margin-top:8px; }
+.mt16 { margin-top:16px; }
+.mt24 { margin-top:24px; }
+.mt32 { margin-top:32px; }
+
+/* ═══════════════════════════════════════════
+   FISH PARTICLES (hero)
+═══════════════════════════════════════════ */
+.fp {
+  position:absolute; pointer-events:none; user-select:none;
+  font-size:12px; opacity:0; animation:fishFloat linear infinite;
+  filter: drop-shadow(0 0 4px rgba(0,201,177,.5));
+}
+@keyframes fishFloat {
+  0%   { opacity:0; transform:translateX(0) translateY(0); }
+  15%  { opacity:.6; }
+  85%  { opacity:.4; }
+  100% { opacity:0; transform:translateX(var(--fx)) translateY(var(--fy)); }
+}
+
+/* water ripple on click */
+.ripple {
+  position:fixed; border-radius:50%; pointer-events:none; z-index:9997;
+  border:1px solid rgba(0,201,177,.5);
+  animation:rippleAnim .7s ease forwards;
+}
+@keyframes rippleAnim {
+  from{width:0;height:0;opacity:1;transform:translate(-50%,-50%);}
+  to{width:80px;height:80px;opacity:0;transform:translate(-50%,-50%);}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSORS -->
+<div id="cur"></div>
+<div id="curR"></div>
+
+<!-- ══════════════════════════════════
+     INTRO
+══════════════════════════════════ -->
+<div id="intro">
+  <div class="intro-water"></div>
+  <div class="intro-lines" id="introLines"></div>
+
+  <!-- Fish SVG -->
+  <div id="introFishWrap">
+    <svg class="intro-fish-svg" viewBox="0 0 240 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="fg1" x1="0" y1="0" x2="240" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0097a7"/>
+          <stop offset="50%" stop-color="#00c9b1"/>
+          <stop offset="100%" stop-color="#00e5ff"/>
+        </linearGradient>
+        <linearGradient id="fg2" x1="0" y1="0" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#00e5ff" stop-opacity=".8"/>
+          <stop offset="100%" stop-color="#0097a7" stop-opacity=".4"/>
+        </linearGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <!-- body -->
+      <ellipse cx="120" cy="60" rx="88" ry="38" fill="url(#fg1)" opacity=".9" filter="url(#glow)"/>
+      <!-- tail -->
+      <path d="M32 60 L8 30 L2 60 L8 90 Z" fill="url(#fg2)" opacity=".85"/>
+      <!-- fin top -->
+      <path d="M90 22 Q120 8 150 22" stroke="url(#fg1)" stroke-width="3" fill="none" opacity=".7"/>
+      <!-- fin bottom -->
+      <path d="M90 98 Q120 112 150 98" stroke="url(#fg1)" stroke-width="2.5" fill="none" opacity=".5"/>
+      <!-- eye -->
+      <circle cx="174" cy="52" r="9" fill="#002a36" stroke="url(#fg1)" stroke-width="2"/>
+      <circle cx="176" cy="50" r="3.5" fill="#fff" opacity=".9"/>
+      <circle cx="177" cy="49" r="1.5" fill="url(#fg1)"/>
+      <!-- scales -->
+      <ellipse cx="140" cy="60" rx="22" ry="14" fill="none" stroke="rgba(0,229,255,.3)" stroke-width="1.5"/>
+      <ellipse cx="110" cy="60" rx="20" ry="13" fill="none" stroke="rgba(0,229,255,.2)" stroke-width="1.2"/>
+      <ellipse cx="82" cy="60" rx="16" ry="11" fill="none" stroke="rgba(0,229,255,.15)" stroke-width="1"/>
+      <!-- highlight -->
+      <ellipse cx="145" cy="48" rx="18" ry="8" fill="white" opacity=".1"/>
+      <!-- mouth -->
+      <path d="M204 58 Q210 62 204 66" stroke="rgba(0,229,255,.7)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- bubbles from mouth -->
+      <circle cx="218" cy="50" r="3" fill="none" stroke="rgba(0,229,255,.5)" stroke-width="1.2"/>
+      <circle cx="226" cy="44" r="2" fill="none" stroke="rgba(0,229,255,.35)" stroke-width="1"/>
+      <circle cx="232" cy="40" r="1.2" fill="none" stroke="rgba(0,229,255,.25)" stroke-width=".8"/>
+    </svg>
+  </div>
+
+  <div class="intro-logo-text">
+    <span class="iname">BAR <span>RYBA</span> 2.0</span>
+    <span class="isub">CHEB · OD 2023</span>
+  </div>
+
+  <button class="intro-enter" id="enterBtn" onclick="enter()">
+    <span data-l="cs" class="la">VSTOUPIT</span>
+    <span data-l="en">ENTER</span>
+    <span data-l="de">EINTRETEN</span>
+    <span data-l="ru">ВОЙТИ</span>
+  </button>
+
+  <div class="intro-bot"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     MAIN
+══════════════════════════════════ -->
+<div id="main">
+  <div id="bgWater"><canvas id="wcanvas"></canvas></div>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a href="#hero" class="nav-logo">
+      <span class="fish-icon">🐟</span>
+      BAR <span>RYBA</span> 2.0
+    </a>
+    <ul class="nav-links">
+      <li><a href="#adv">
+        <span data-l="cs" class="la">Výhody</span>
+        <span data-l="en">Why Us</span>
+        <span data-l="de">Vorteile</span>
+        <span data-l="ru">Плюсы</span>
+      </a></li>
+      <li><a href="#srv">
+        <span data-l="cs" class="la">Služby</span>
+        <span data-l="en">Services</span>
+        <span data-l="de">Leistungen</span>
+        <span data-l="ru">Услуги</span>
+      </a></li>
+      <li><a href="#menu">
+        <span data-l="cs" class="la">Nápoje</span>
+        <span data-l="en">Drinks</span>
+        <span data-l="de">Getränke</span>
+        <span data-l="ru">Меню</span>
+      </a></li>
+      <li><a href="#ct">
+        <span data-l="cs" class="la">Kontakt</span>
+        <span data-l="en">Contact</span>
+        <span data-l="de">Kontakt</span>
+        <span data-l="ru">Контакт</span>
+      </a></li>
+    </ul>
+    <div class="lang-row" style="margin-right:8px;">
+      <button class="lb on" onclick="setL('cs')">CS</button>
+      <button class="lb" onclick="setL('en')">EN</button>
+      <button class="lb" onclick="setL('de')">DE</button>
+      <button class="lb" onclick="setL('ru')">RU</button>
+    </div>
+    <button class="brg" id="brg" onclick="toggleMob()"><span></span><span></span><span></span></button>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div id="mob">
+    <div class="lang-row" style="margin-bottom:12px;">
+      <button class="lb on" onclick="setL('cs');toggleMob()">CS</button>
+      <button class="lb" onclick="setL('en');toggleMob()">EN</button>
+      <button class="lb" onclick="setL('de');toggleMob()">DE</button>
+      <button class="lb" onclick="setL('ru');toggleMob()">RU</button>
+    </div>
+    <a href="#adv" onclick="toggleMob()">
+      <span data-l="cs" class="la">Výhody</span><span data-l="en">Why Us</span><span data-l="de">Vorteile</span><span data-l="ru">Плюсы</span>
+    </a>
+    <a href="#srv" onclick="toggleMob()">
+      <span data-l="cs" class="la">Služby</span><span data-l="en">Services</span><span data-l="de">Leistungen</span><span data-l="ru">Услуги</span>
+    </a>
+    <a href="#menu" onclick="toggleMob()">
+      <span data-l="cs" class="la">Nápoje</span><span data-l="en">Drinks</span><span data-l="de">Getränke</span><span data-l="ru">Меню</span>
+    </a>
+    <a href="#ct" onclick="toggleMob()">
+      <span data-l="cs" class="la">Kontakt</span><span data-l="en">Contact</span><span data-l="de">Kontakt</span><span data-l="ru">Контакт</span>
+    </a>
+  </div>
+
+  <!-- ════ HERO ════ -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-water-overlay"></div>
+    <div class="hero-noise"></div>
+    <div class="hero-fishbg">🐠</div>
+
+    <div class="hero-cont">
+      <div class="hero-tag">
+        <span data-l="cs" class="la">Bar & Taneční Klub · Cheb</span>
+        <span data-l="en">Bar & Dance Club · Cheb</span>
+        <span data-l="de">Bar & Tanzclub · Cheb</span>
+        <span data-l="ru">Бар & Танц-клуб · Хеб</span>
+      </div>
+      <h1 class="hero-h1">BAR RYBA<span class="fish-num">2.0</span></h1>
+      <p class="hero-tagline">
+        <span data-l="cs" class="la">Legenda se vrátila.</span>
+        <span data-l="en">The legend is back.</span>
+        <span data-l="de">Die Legende kehrt zurück.</span>
+        <span data-l="ru">Легенда вернулась.</span>
+      </p>
+      <p class="hero-desc">
+        <span data-l="cs" class="la">Nástupce legendárního „Baru na lodi". Prémiové koktejly, taneční večery, výborná atmosféra. Místo, kde se Chebáci setkávají od roku 2023.</span>
+        <span data-l="en">The successor to the legendary "Bar na lodi". Premium cocktails, dance nights, excellent atmosphere. Where Cheb comes together since 2023.</span>
+        <span data-l="de">Der Nachfolger der legendären „Bar na lodi". Premium-Cocktails, Tanznächte, tolle Atmosphäre. Wo Cheb seit 2023 zusammenkommt.</span>
+        <span data-l="ru">Наследник легендарного «Бара на лодке». Премиальные коктейли, танцевальные вечера, отличная атмосфера. Место встреч Хеба с 2023 года.</span>
+      </p>
+      <div class="hero-cta">
+        <a href="#menu" class="btn-a">
+          <span data-l="cs" class="la">Naše nápoje</span>
+          <span data-l="en">Our drinks</span>
+          <span data-l="de">Getränke</span>
+          <span data-l="ru">Меню</span>
+        </a>
+        <a href="#ct" class="btn-b">
+          <span data-l="cs" class="la">Rezervace</span>
+          <span data-l="en">Reserve</span>
+          <span data-l="de">Reservieren</span>
+          <span data-l="ru">Резервация</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-hours">
+      <div class="hours-open">
+        <div class="dot-live"></div>
+        <span data-l="cs" class="la">Dnes otevřeno</span>
+        <span data-l="en">Open today</span>
+        <span data-l="de">Heute geöffnet</span>
+        <span data-l="ru">Сегодня открыто</span>
+      </div>
+      <div class="hours-grid">
+        <span data-l="cs" class="la">
+          ÚT–ČT&nbsp;&nbsp;14:00–22:00<br>
+          PÁ–SO&nbsp;&nbsp;14:00–02:00<br>
+          NE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;14:00–21:00
+        </span>
+        <span data-l="en">
+          TUE–THU&nbsp;&nbsp;14:00–22:00<br>
+          FRI–SAT&nbsp;&nbsp;14:00–02:00<br>
+          SUN&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;14:00–21:00
+        </span>
+        <span data-l="de">
+          DI–DO&nbsp;&nbsp;14:00–22:00<br>
+          FR–SA&nbsp;&nbsp;14:00–02:00<br>
+          SO&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;14:00–21:00
+        </span>
+        <span data-l="ru">
+          ВТ–ЧТ&nbsp;&nbsp;14:00–22:00<br>
+          ПТ–СБ&nbsp;&nbsp;14:00–02:00<br>
+          ВС&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;14:00–21:00
+        </span>
+      </div>
+    </div>
+
+    <div class="scr">
+      <div class="scr-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ════ ADVANTAGES ════ -->
+  <section id="adv" class="pad">
+    <div class="adv-head rv">
+      <div>
+        <div class="adv-bg-num">01</div>
+        <div class="s-label">
+          <span data-l="cs" class="la">Proč my</span>
+          <span data-l="en">Why us</span>
+          <span data-l="de">Warum wir</span>
+          <span data-l="ru">Почему мы</span>
+        </div>
+        <h2 class="s-h">
+          <span data-l="cs" class="la">NAŠE <span class="hl">VÝHODY</span></span>
+          <span data-l="en">OUR <span class="hl">EDGE</span></span>
+          <span data-l="de">UNSERE <span class="hl">STÄRKEN</span></span>
+          <span data-l="ru">НАШИ <span class="hl">ПЛЮСЫ</span></span>
+        </h2>
+      </div>
+      <p class="s-sub">
+        <span data-l="cs" class="la">Bar Ryba 2.0 není jen místo na drink. Je to zážitek navržený architekty a tvořený lidmi, kteří milují dobrou zábavu.</span>
+        <span data-l="en">Bar Ryba 2.0 is more than a drink. It's an experience designed by architects and built by people who love good times.</span>
+        <span data-l="de">Bar Ryba 2.0 ist mehr als ein Drink. Es ist ein Erlebnis, entworfen von Architekten und geschaffen von Menschen, die Spaß lieben.</span>
+        <span data-l="ru">Bar Ryba 2.0 — это больше чем бар. Это опыт, созданный архитекторами и людьми, влюблёнными в отдых.</span>
+      </p>
+    </div>
+
+    <div class="adv-grid">
+      <div class="adv-c rv d1">
+        <span class="adv-n">01</span>
+        <span class="adv-ico">🎨</span>
+        <div class="adv-t">
+          <span data-l="cs" class="la">DESIGN INTERIÉRU</span>
+          <span data-l="en">INTERIOR DESIGN</span>
+          <span data-l="de">INNENDESIGN</span>
+          <span data-l="ru">ДИЗАЙН ИНТЕРЬЕРА</span>
+        </div>
+        <p class="adv-tx">
+          <span data-l="cs" class="la">Navrhli ho architekti Naďa a Jaromír Pizingerovi — trendy, útulné, s hravými detaily pro moderní generaci.</span>
+          <span data-l="en">Designed by architects Naďa & Jaromír Pizinger — trendy, cozy, with playful details for the modern generation.</span>
+          <span data-l="de">Entworfen von den Architekten Naďa & Jaromír Pizinger — trendy, gemütlich, mit verspielten Details für die moderne Generation.</span>
+          <span data-l="ru">Спроектировано архитекторами Надей и Ярославом Пизингер — трендово, уютно, с игривыми деталями для нового поколения.</span>
+        </p>
+      </div>
+      <div class="adv-c rv d2">
+        <span class="adv-n">02</span>
+        <span class="adv-ico">🍹</span>
+        <div class="adv-t">
+          <span data-l="cs" class="la">PRÉMIOVÉ KOKTEJLY</span>
+          <span data-l="en">PREMIUM COCKTAILS</span>
+          <span data-l="de">PREMIUM-COCKTAILS</span>
+          <span data-l="ru">ПРЕМИУМ КОКТЕЙЛИ</span>
+        </div>
+        <p class="adv-tx">
+          <span data-l="cs" class="la">Profesionální barmani připravují klasiky i signature drinky z kvalitních destilátů. Každý týden akční nápoje za zvýhodněnou cenu.</span>
+          <span data-l="en">Professional bartenders craft classics and signature drinks from quality spirits. Weekly deals on special drinks.</span>
+          <span data-l="de">Professionelle Barkeeper zaubern Klassiker und Signature-Drinks aus hochwertigen Spirituosen. Wöchentliche Sonderangebote.</span>
+          <span data-l="ru">Профессиональные бармены готовят классику и авторские коктейли из качественного алкоголя. Еженедельные акционные напитки.</span>
+        </p>
+      </div>
+      <div class="adv-c rv d3">
+        <span class="adv-n">03</span>
+        <span class="adv-ico">🎵</span>
+        <div class="adv-t">
+          <span data-l="cs" class="la">TANEČNÍ VEČERY</span>
+          <span data-l="en">DANCE NIGHTS</span>
+          <span data-l="de">TANZABENDE</span>
+          <span data-l="ru">ТАНЦЕВАЛЬНЫЕ ВЕЧЕРА</span>
+        </div>
+        <p class="adv-tx">
+          <span data-l="cs" class="la">Pravidelné pátečí a sobotní taneční večery. Taneční parket bez vymezení — prostě tancujte, kde chcete.</span>
+          <span data-l="en">Regular Friday and Saturday dance nights. Dance floor without limits — just dance wherever you like.</span>
+          <span data-l="de">Regelmäßige Freitag- und Samstag-Tanzabende. Tanzfläche ohne Grenzen — tanzen Sie einfach, wo Sie möchten.</span>
+          <span data-l="ru">Регулярные танцевальные пятницы и субботы. Танцпол без ограничений — танцуйте где хотите.</span>
+        </p>
+      </div>
+      <div class="adv-c rv d4">
+        <span class="adv-n">04</span>
+        <span class="adv-ico">🍽️</span>
+        <div class="adv-t">
+          <span data-l="cs" class="la">BAROVÁ KUCHYNĚ</span>
+          <span data-l="en">BAR KITCHEN</span>
+          <span data-l="de">BAR-KÜCHE</span>
+          <span data-l="ru">БАРНАЯ КУХНЯ</span>
+        </div>
+        <p class="adv-tx">
+          <span data-l="cs" class="la">Malá barová kuchyně s pochutinami a snacky. Perfektní doplněk k vašemu oblíbenému drinku.</span>
+          <span data-l="en">Small bar kitchen with snacks and bites. The perfect companion to your favourite drink.</span>
+          <span data-l="de">Kleine Bar-Küche mit Snacks und Häppchen. Die perfekte Ergänzung zu Ihrem Lieblingsdrink.</span>
+          <span data-l="ru">Небольшая барная кухня со снеками и закусками. Идеальное дополнение к вашему любимому коктейлю.</span>
+        </p>
+      </div>
+      <div class="adv-c rv d5">
+        <span class="adv-n">05</span>
+        <span class="adv-ico">🏛️</span>
+        <div class="adv-t">
+          <span data-l="cs" class="la">LEGENDA CHEBSKA</span>
+          <span data-l="en">CHEB'S LEGEND</span>
+          <span data-l="de">CHEBS LEGENDE</span>
+          <span data-l="ru">ЛЕГЕНДА ХЕБА</span>
+        </div>
+        <p class="adv-tx">
+          <span data-l="cs" class="la">Navazujeme na 23 let fungující legendu „Velrybu / Bar na lodi". Pokračujeme s respektem a novým příběhem.</span>
+          <span data-l="en">We follow in the footsteps of 23 years of the legendary "Velryba / Bar na lodi". We continue with respect and a new story.</span>
+          <span data-l="de">Wir knüpfen an die 23 Jahre bestehende Legende „Velryba / Bar na lodi" an. Mit Respekt und einer neuen Geschichte.</span>
+          <span data-l="ru">Мы продолжаем традиции 23-летней легенды «Velryba / Bar na lodi». С уважением и новой историей.</span>
+        </p>
+      </div>
+      <div class="adv-c rv d1" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;border-style:dashed;border-color:rgba(0,201,177,.2);">
+        <div style="font-size:48px;filter:drop-shadow(0 0 20px rgba(0,201,177,.6));animation:fishWiggle 2s ease-in-out infinite;">🐟</div>
+        <div style="font-family:var(--font-d);font-size:13px;font-weight:700;letter-spacing:.25em;color:var(--aqua);text-transform:uppercase;text-align:center;">
+          <span data-l="cs" class="la">Přijďte to zažít</span>
+          <span data-l="en">Come experience it</span>
+          <span data-l="de">Erleben Sie es selbst</span>
+          <span data-l="ru">Приходите сами</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="dv"></div>
+
+  <!-- ════ SERVICES ════ -->
+  <section id="srv" class="pad">
+    <div class="srv-layout">
+      <div>
+        <div class="rv">
+          <div class="adv-bg-num">02</div>
+          <div class="s-label">
+            <span data-l="cs" class="la">Co nabízíme</span>
+            <span data-l="en">What we offer</span>
+            <span data-l="de">Was wir bieten</span>
+            <span data-l="ru">Что мы предлагаем</span>
+          </div>
+          <h2 class="s-h">
+            <span data-l="cs" class="la"><span class="hl">SLUŽBY</span> & AKCE</span>
+            <span data-l="en"><span class="hl">SERVICES</span> & EVENTS</span>
+            <span data-l="de"><span class="hl">LEISTUNGEN</span> & EVENTS</span>
+            <span data-l="ru"><span class="hl">УСЛУГИ</span> & СОБЫТИЯ</span>
+          </h2>
+        </div>
+
+        <div class="srv-list mt32">
+          <div class="srv-item rv d1">
+            <span class="srv-n">01</span>
+            <div class="srv-inf">
+              <div class="srv-t">
+                <span data-l="cs" class="la">KOKTEJLOVÝ BAR</span>
+                <span data-l="en">COCKTAIL BAR</span>
+                <span data-l="de">COCKTAILBAR</span>
+                <span data-l="ru">КОКТЕЙЛЬНЫЙ БАР</span>
+              </div>
+              <p class="srv-d">
+                <span data-l="cs" class="la">Celá škála koktejlů, destilátů a vín. Klasika i originální drinky Ryba 2.0.</span>
+                <span data-l="en">Full range of cocktails, spirits and wines. Classics and original Ryba 2.0 drinks.</span>
+                <span data-l="de">Volle Auswahl an Cocktails, Spirituosen und Weinen. Klassiker und originale Ryba 2.0 Drinks.</span>
+                <span data-l="ru">Полный ассортимент коктейлей, крепкого алкоголя и вина. Классика и авторские напитки Ryba 2.0.</span>
+              </p>
+            </div>
+            <span class="srv-arr">→</span>
+          </div>
+
+          <div class="srv-item rv d2">
+            <span class="srv-n">02</span>
+            <div class="srv-inf">
+              <div class="srv-t">
+                <span data-l="cs" class="la">TEMATICKÉ VEČERY</span>
+                <span data-l="en">THEMED NIGHTS</span>
+                <span data-l="de">THEMENABENDE</span>
+                <span data-l="ru">ТЕМАТИЧЕСКИЕ ВЕЧЕРА</span>
+              </div>
+              <p class="srv-d">
+                <span data-l="cs" class="la">Chupito party, Oldies noci, speciální tematické akce každý týden.</span>
+                <span data-l="en">Chupito parties, Oldies nights, special themed events every week.</span>
+                <span data-l="de">Chupito-Partys, Oldies-Nächte, spezielle Themenveranstaltungen jede Woche.</span>
+                <span data-l="ru">Chupito-вечеринки, ночи Oldies, специальные тематические события каждую неделю.</span>
+              </p>
+            </div>
+            <span class="srv-arr">→</span>
+          </div>
+
+          <div class="srv-item rv d3">
+            <span class="srv-n">03</span>
+            <div class="srv-inf">
+              <div class="srv-t">
+                <span data-l="cs" class="la">SOUKROMÉ OSLAVY</span>
+                <span data-l="en">PRIVATE EVENTS</span>
+                <span data-l="de">PRIVATE FEIERN</span>
+                <span data-l="ru">ЧАСТНЫЕ МЕРОПРИЯТИЯ</span>
+              </div>
+              <p class="srv-d">
+                <span data-l="cs" class="la">Narozeniny, rozlučky, firemní večírky. Bar vám rádi rezervujeme pro uzavřenou společnost.</span>
+                <span data-l="en">Birthdays, bachelorette parties, corporate events. We gladly reserve the bar for private groups.</span>
+                <span data-l="de">Geburtstage, Junggesellenabschiede, Firmenevents. Wir reservieren die Bar gerne für geschlossene Gesellschaften.</span>
+                <span data-l="ru">Дни рождения, девичники, корпоративы. Бар с удовольствием зарезервируем для закрытых компаний.</span>
+              </p>
+            </div>
+            <span class="srv-arr">→</span>
+          </div>
+
+          <div class="srv-item rv d4">
+            <span class="srv-n">04</span>
+            <div class="srv-inf">
+              <div class="srv-t">
+                <span data-l="cs" class="la">VÍKENDOVÉ JÍZDY</span>
+                <span data-l="en">WEEKEND RIDES</span>
+                <span data-l="de">WOCHENEND-RIDES</span>
+                <span data-l="ru">ВИХЕНДНЫЕ РЕЙДЫ</span>
+              </div>
+              <p class="srv-d">
+                <span data-l="cs" class="la">Páteční a sobotní noční program s DJem, tančírnou a speciálními nápoji až do 2:00.</span>
+                <span data-l="en">Friday and Saturday night programme with DJ, dancing and special drinks until 2:00.</span>
+                <span data-l="de">Freitag- und Samstagnacht mit DJ, Tanzen und Sondergetränken bis 2:00 Uhr.</span>
+                <span data-l="ru">Пятничная и субботняя ночная программа с DJ, танцами и спецнапитками до 2:00.</span>
+              </p>
+            </div>
+            <span class="srv-arr">→</span>
+          </div>
+
+          <div class="srv-item rv d5">
+            <span class="srv-n">05</span>
+            <div class="srv-inf">
+              <div class="srv-t">
+                <span data-l="cs" class="la">SNACK MENU</span>
+                <span data-l="en">SNACK MENU</span>
+                <span data-l="de">SNACK-MENÜ</span>
+                <span data-l="ru">СНЕК-МЕНЮ</span>
+              </div>
+              <p class="srv-d">
+                <span data-l="cs" class="la">Lehká barová kuchyně — pochutiny a svačinky celý večer k vašemu oblíbenému nápoji.</span>
+                <span data-l="en">Light bar kitchen — snacks and bites all evening alongside your favourite drink.</span>
+                <span data-l="de">Leichte Bar-Küche — Snacks den ganzen Abend zu Ihrem Lieblingsgetränk.</span>
+                <span data-l="ru">Лёгкая барная кухня — снеки и закуски весь вечер к вашему любимому напитку.</span>
+              </p>
+            </div>
+            <span class="srv-arr">→</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- visual -->
+      <div class="srv-vis rv d2">
+        <div class="srv-img">
+          <div class="srv-cap">
+            <span data-l="cs" class="la">Legenda</span>
+            <span data-l="en">Legend</span>
+            <span data-l="de">Legende</span>
+            <span data-l="ru">Легенда</span>
+            <span style="color:var(--white);">Chebska</span>
+            <span class="hl" style="font-size:.6em;letter-spacing:.15em;">
+              <span data-l="cs" class="la">od 2023</span>
+              <span data-l="en">since 2023</span>
+              <span data-l="de">seit 2023</span>
+              <span data-l="ru">с 2023</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="dv"></div>
+
+  <!-- ════ MENU / ASSORTMENT ════ -->
+  <section id="menu" class="pad">
+    <div class="rv" style="margin-bottom:clamp(36px,6vw,65px);">
+      <div class="adv-bg-num">03</div>
+      <div class="s-label">
+        <span data-l="cs" class="la">Výběr nápojů</span>
+        <span data-l="en">Drink selection</span>
+        <span data-l="de">Getränkeauswahl</span>
+        <span data-l="ru">Выбор напитков</span>
+      </div>
+      <h2 class="s-h">
+        <span data-l="cs" class="la"><span class="hl">ASORTIMENT</span></span>
+        <span data-l="en"><span class="hl">ASSORTMENT</span></span>
+        <span data-l="de"><span class="hl">SORTIMENT</span></span>
+        <span data-l="ru"><span class="hl">АССОРТИМЕНТ</span></span>
+      </h2>
+    </div>
+
+    <div class="tabs rv d1">
+      <button class="tab on" onclick="switchTab('koktejly',this)">
+        <span data-l="cs" class="la">Koktejly</span>
+        <span data-l="en">Cocktails</span>
+        <span data-l="de">Cocktails</span>
+        <span data-l="ru">Коктейли</span>
+      </button>
+      <button class="tab" onclick="switchTab('spirits',this)">
+        <span data-l="cs" class="la">Destiláty</span>
+        <span data-l="en">Spirits</span>
+        <span data-l="de">Spirituosen</span>
+        <span data-l="ru">Крепкий</span>
+      </button>
+      <button class="tab" onclick="switchTab('vino',this)">
+        <span data-l="cs" class="la">Víno</span>
+        <span data-l="en">Wine</span>
+        <span data-l="de">Wein</span>
+        <span data-l="ru">Вино</span>
+      </button>
+      <button class="tab" onclick="switchTab('nealkohol',this)">
+        <span data-l="cs" class="la">Nealko</span>
+        <span data-l="en">Non-alcoholic</span>
+        <span data-l="de">Alkoholfrei</span>
+        <span data-l="ru">Безалкогольное</span>
+      </button>
+      <button class="tab" onclick="switchTab('shots',this)">
+        <span data-l="cs" class="la">Shots</span>
+        <span data-l="en">Shots</span>
+        <span data-l="de">Shots</span>
+        <span data-l="ru">Шоты</span>
+      </button>
+    </div>
+
+    <!-- KOKTEJLY -->
+    <div id="tc-koktejly" class="tc on rv d2">
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Mojito</div><p class="mi-d"><span data-l="cs" class="la">Rum, limetka, máta, třtinový cukr</span><span data-l="en">Rum, lime, mint, cane sugar</span><span data-l="de">Rum, Limette, Minze, Rohrzucker</span><span data-l="ru">Ром, лайм, мята, тростниковый сахар</span></p></div><span class="mi-p">149 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Aperol Spritz</div><p class="mi-d"><span data-l="cs" class="la">Aperol, prosecco, soda, pomeranč</span><span data-l="en">Aperol, prosecco, soda, orange</span><span data-l="de">Aperol, Prosecco, Soda, Orange</span><span data-l="ru">Апероль, просекко, содовая, апельсин</span></p></div><span class="mi-p">139 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Ryba Special 🐟</div><p class="mi-d"><span data-l="cs" class="la">Signature drink baru — tajný recept</span><span data-l="en">Bar's signature drink — secret recipe</span><span data-l="de">Signature Drink der Bar — geheimes Rezept</span><span data-l="ru">Фирменный коктейль — секретный рецепт</span></p></div><span class="mi-p">159 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Long Island Ice Tea</div><p class="mi-d"><span data-l="cs" class="la">Vodka, rum, gin, tequila, triple sec, cola</span><span data-l="en">Vodka, rum, gin, tequila, triple sec, cola</span><span data-l="de">Vodka, Rum, Gin, Tequila, Triple sec, Cola</span><span data-l="ru">Водка, ром, джин, текила, трипл сек, кола</span></p></div><span class="mi-p">179 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Cosmopolitan</div><p class="mi-d"><span data-l="cs" class="la">Vodka, cointreau, brusinkový džus, limetka</span><span data-l="en">Vodka, cointreau, cranberry juice, lime</span><span data-l="de">Vodka, Cointreau, Cranberrysaft, Limette</span><span data-l="ru">Водка, куантро, клюквенный сок, лайм</span></p></div><span class="mi-p">149 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Margarita</div><p class="mi-d"><span data-l="cs" class="la">Tequila, triple sec, limetka, sůl na okraji</span><span data-l="en">Tequila, triple sec, lime, salted rim</span><span data-l="de">Tequila, Triple sec, Limette, Salzrand</span><span data-l="ru">Текила, трипл сек, лайм, соль на бокале</span></p></div><span class="mi-p">155 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Hugo</div><p class="mi-d"><span data-l="cs" class="la">Bezinkový sirup, prosecco, soda, máta</span><span data-l="en">Elderflower syrup, prosecco, soda, mint</span><span data-l="de">Holunderblütensirup, Prosecco, Soda, Minze</span><span data-l="ru">Бузиновый сироп, просекко, содовая, мята</span></p></div><span class="mi-p">139 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Pina Colada</div><p class="mi-d"><span data-l="cs" class="la">Rum, kokosové mléko, ananasový džus</span><span data-l="en">Rum, coconut milk, pineapple juice</span><span data-l="de">Rum, Kokosmilch, Ananassaft</span><span data-l="ru">Ром, кокосовое молоко, ананасовый сок</span></p></div><span class="mi-p">159 Kč</span></div>
+    </div>
+
+    <!-- SPIRITS -->
+    <div id="tc-spirits" class="tc rv d2">
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Jameson</div><p class="mi-d"><span data-l="cs" class="la">Irská whiskey 40%, 4 cl</span><span data-l="en">Irish whiskey 40%, 4 cl</span><span data-l="de">Irischer Whiskey 40%, 4 cl</span><span data-l="ru">Ирландский виски 40%, 4 cl</span></p></div><span class="mi-p">79 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Hendrick's Gin</div><p class="mi-d"><span data-l="cs" class="la">Skotský gin s okurkou a růží, 4 cl</span><span data-l="en">Scottish gin with cucumber & rose, 4 cl</span><span data-l="de">Schottischer Gin mit Gurke & Rose, 4 cl</span><span data-l="ru">Шотландский джин с огурцом и розой, 4 cl</span></p></div><span class="mi-p">119 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Patron Silver</div><p class="mi-d"><span data-l="cs" class="la">Prémiová tequila blanco, 4 cl</span><span data-l="en">Premium tequila blanco, 4 cl</span><span data-l="de">Premium Tequila Blanco, 4 cl</span><span data-l="ru">Премиум текила бланко, 4 cl</span></p></div><span class="mi-p">109 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Grey Goose</div><p class="mi-d"><span data-l="cs" class="la">Francouzská vodka, 4 cl</span><span data-l="en">French vodka, 4 cl</span><span data-l="de">Französischer Vodka, 4 cl</span><span data-l="ru">Французская водка, 4 cl</span></p></div><span class="mi-p">99 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Captain Morgan</div><p class="mi-d"><span data-l="cs" class="la">Karibský rum spiced, 4 cl</span><span data-l="en">Caribbean spiced rum, 4 cl</span><span data-l="de">Karibischer Spiced Rum, 4 cl</span><span data-l="ru">Карибский пряный ром, 4 cl</span></p></div><span class="mi-p">75 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Metaxa 7*</div><p class="mi-d"><span data-l="cs" class="la">Řecký brandy, 4 cl</span><span data-l="en">Greek brandy, 4 cl</span><span data-l="de">Griechischer Brandy, 4 cl</span><span data-l="ru">Греческий бренди, 4 cl</span></p></div><span class="mi-p">79 Kč</span></div>
+    </div>
+
+    <!-- VÍNO -->
+    <div id="tc-vino" class="tc rv d2">
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Prosecco DOC</div><p class="mi-d"><span data-l="cs" class="la">Italské šumivé víno, sklenice</span><span data-l="en">Italian sparkling wine, glass</span><span data-l="de">Italienischer Schaumwein, Glas</span><span data-l="ru">Итальянское игристое, бокал</span></p></div><span class="mi-p">99 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Chardonnay</div><p class="mi-d"><span data-l="cs" class="la">Moravské bílé víno, 2 dcl</span><span data-l="en">Moravian white wine, 2 dcl</span><span data-l="de">Mährischer Weißwein, 2 dcl</span><span data-l="ru">Моравское белое вино, 2 дцл</span></p></div><span class="mi-p">79 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Frankovka</div><p class="mi-d"><span data-l="cs" class="la">Moravské červené víno, 2 dcl</span><span data-l="en">Moravian red wine, 2 dcl</span><span data-l="de">Mährischer Rotwein, 2 dcl</span><span data-l="ru">Моравское красное вино, 2 дцл</span></p></div><span class="mi-p">79 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Rosé</div><p class="mi-d"><span data-l="cs" class="la">Francouzské růžové víno, 2 dcl</span><span data-l="en">French rosé wine, 2 dcl</span><span data-l="de">Französischer Roséwein, 2 dcl</span><span data-l="ru">Французское розовое, 2 дцл</span></p></div><span class="mi-p">89 Kč</span></div>
+    </div>
+
+    <!-- NEALKO -->
+    <div id="tc-nealkohol" class="tc rv d2">
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Virgin Mojito</div><p class="mi-d"><span data-l="cs" class="la">Limetka, máta, třtinový cukr, soda</span><span data-l="en">Lime, mint, cane sugar, soda</span><span data-l="de">Limette, Minze, Rohrzucker, Soda</span><span data-l="ru">Лайм, мята, тростниковый сахар, содовая</span></p></div><span class="mi-p">89 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Fresh Lemonade</div><p class="mi-d"><span data-l="cs" class="la">Domácí limonáda, sezónní příchutě</span><span data-l="en">Homemade lemonade, seasonal flavours</span><span data-l="de">Hausgemachte Limonade, saisonale Aromen</span><span data-l="ru">Домашний лимонад, сезонные вкусы</span></p></div><span class="mi-p">69 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Tonic & Elderflower</div><p class="mi-d"><span data-l="cs" class="la">Tonik s bezinkovým sirupem a citrusem</span><span data-l="en">Tonic with elderflower syrup and citrus</span><span data-l="de">Tonic mit Holunderblütensirup und Zitrus</span><span data-l="ru">Тоник с бузиновым сиропом и цитрусом</span></p></div><span class="mi-p">75 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Coca-Cola / Fanta</div><p class="mi-d"><span data-l="cs" class="la">Limonáda 0,3 l</span><span data-l="en">Soft drink 0.3 l</span><span data-l="de">Limonade 0,3 l</span><span data-l="ru">Лимонад 0,3 л</span></p></div><span class="mi-p">49 Kč</span></div>
+    </div>
+
+    <!-- SHOTS -->
+    <div id="tc-shots" class="tc rv d2">
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Chupito Party 🎉</div><p class="mi-d"><span data-l="cs" class="la">Tematické chupito s různými příchutěmi</span><span data-l="en">Themed chupito with various flavours</span><span data-l="de">Thematisches Chupito mit verschiedenen Aromen</span><span data-l="ru">Тематические чупито с разными вкусами</span></p></div><span class="mi-p">35 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">B52</div><p class="mi-d"><span data-l="cs" class="la">Kahlúa, Baileys, Grand Marnier</span><span data-l="en">Kahlúa, Baileys, Grand Marnier</span><span data-l="de">Kahlúa, Baileys, Grand Marnier</span><span data-l="ru">Kahlúa, Baileys, Grand Marnier</span></p></div><span class="mi-p">55 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Tequila Gold</div><p class="mi-d"><span data-l="cs" class="la">Se solí a limetkou</span><span data-l="en">With salt and lime</span><span data-l="de">Mit Salz und Limette</span><span data-l="ru">С солью и лаймом</span></p></div><span class="mi-p">49 Kč</span></div>
+      <div class="mi"><div class="mi-inf"><div class="mi-n">Vodka shots × 6</div><p class="mi-d"><span data-l="cs" class="la">6× panák vodky — párty varianta</span><span data-l="en">6× vodka shot — party option</span><span data-l="de">6× Vodka-Shot — Party-Option</span><span data-l="ru">6 шотов водки — вариант для вечеринки</span></p></div><span class="mi-p">199 Kč</span></div>
+    </div>
+
+    <p class="rv d3" style="margin-top:28px;font-size:12px;color:var(--fog);font-family:var(--font-d);font-weight:600;letter-spacing:.2em;text-transform:uppercase;">
+      * <span data-l="cs" class="la">Ceny jsou orientační. Aktuální menu k dispozici v baru.</span>
+      <span data-l="en">Prices are indicative. Current menu available at the bar.</span>
+      <span data-l="de">Preise sind Richtwerte. Aktuelles Menü in der Bar erhältlich.</span>
+      <span data-l="ru">Цены ориентировочные. Актуальное меню доступно в баре.</span>
+    </p>
+  </section>
+
+  <div class="dv"></div>
+
+  <!-- ════ CONTACT ════ -->
+  <section id="ct" class="pad">
+    <div class="rv" style="margin-bottom:clamp(40px,7vw,70px);">
+      <div class="adv-bg-num">04</div>
+      <div class="s-label">
+        <span data-l="cs" class="la">Najít nás</span>
+        <span data-l="en">Find us</span>
+        <span data-l="de">Uns finden</span>
+        <span data-l="ru">Как нас найти</span>
+      </div>
+      <h2 class="s-h">
+        <span data-l="cs" class="la"><span class="hl">KONTAKT</span> & MAPA</span>
+        <span data-l="en"><span class="hl">CONTACT</span> & MAP</span>
+        <span data-l="de"><span class="hl">KONTAKT</span> & KARTE</span>
+        <span data-l="ru"><span class="hl">КОНТАКТ</span> & КАРТА</span>
+      </h2>
+    </div>
+
+    <div class="ct-grid">
+      <div>
+        <div class="ct-row rv d1">
+          <div class="ct-lbl">
+            <span data-l="cs" class="la">Adresa</span>
+            <span data-l="en">Address</span>
+            <span data-l="de">Adresse</span>
+            <span data-l="ru">Адрес</span>
+          </div>
+          <div class="ct-val">Náměstí Krále Jiřího z Poděbrad<br>Cheb, 350 02<br>Česká republika</div>
+        </div>
+
+        <div class="ct-row rv d2">
+          <div class="ct-lbl">
+            <span data-l="cs" class="la">Telefon & rezervace</span>
+            <span data-l="en">Phone & reservations</span>
+            <span data-l="de">Telefon & Reservierungen</span>
+            <span data-l="ru">Телефон & бронирование</span>
+          </div>
+          <div class="ct-val"><a href="tel:+420799189999">+420 799 189 999</a></div>
+        </div>
+
+        <div class="ct-row rv d3">
+          <div class="ct-lbl">E-mail</div>
+          <div class="ct-val"><a href="mailto:ryba@ryba2021.cz">ryba@ryba2021.cz</a></div>
+        </div>
+
+        <div class="ct-row rv d4">
+          <div class="ct-lbl">
+            <span data-l="cs" class="la">Otevírací doba</span>
+            <span data-l="en">Opening hours</span>
+            <span data-l="de">Öffnungszeiten</span>
+            <span data-l="ru">Часы работы</span>
+          </div>
+          <div class="ht mt8">
+            <span class="ht-d">
+              <span data-l="cs" class="la">Úterý–Čtvrtek</span>
+              <span data-l="en">Tue–Thu</span>
+              <span data-l="de">Di–Do</span>
+              <span data-l="ru">Вт–Чт</span>
+            </span>
+            <span class="ht-t">14:00 – 22:00</span>
+
+            <span class="ht-d">
+              <span data-l="cs" class="la">Pátek–Sobota</span>
+              <span data-l="en">Fri–Sat</span>
+              <span data-l="de">Fr–Sa</span>
+              <span data-l="ru">Пт–Сб</span>
+            </span>
+            <span class="ht-t open">14:00 – 02:00</span>
+
+            <span class="ht-d">
+              <span data-l="cs" class="la">Neděle</span>
+              <span data-l="en">Sunday</span>
+              <span data-l="de">Sonntag</span>
+              <span data-l="ru">Воскресенье</span>
+            </span>
+            <span class="ht-t">14:00 – 21:00</span>
+
+            <span class="ht-d">
+              <span data-l="cs" class="la">Pondělí</span>
+              <span data-l="en">Monday</span>
+              <span data-l="de">Montag</span>
+              <span data-l="ru">Понедельник</span>
+            </span>
+            <span class="ht-t" style="color:var(--fog);">
+              <span data-l="cs" class="la">Zavřeno</span>
+              <span data-l="en">Closed</span>
+              <span data-l="de">Geschlossen</span>
+              <span data-l="ru">Закрыто</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="rv d5 mt24">
+          <a href="tel:+420799189999" class="btn-a" style="cursor:pointer;">
+            <span data-l="cs" class="la">Zavolat & rezervovat</span>
+            <span data-l="en">Call & reserve</span>
+            <span data-l="de">Anrufen & reservieren</span>
+            <span data-l="ru">Позвонить & забронировать</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- MAP -->
+      <div class="map-box rv d2">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2572.5!2d12.3734242!3d50.0752991!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47a0f752157a7043%3A0x3d200245d07c1a39!2sBar%20Ryba%202.0!5e0!3m2!1scs!2scz!4v1700000000000!5m2!1scs!2scz"
+          allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="ft-logo">🐟 BAR <span>RYBA</span> 2.0</div>
+    <div class="ft-copy">© 2025 Bar Ryba 2.0 · Cheb</div>
+    <div class="ft-social">
+      <a href="https://www.facebook.com/p/Bar-Ryba-20-61552238610909/" target="_blank" rel="noopener" title="Facebook">f</a>
+      <a href="https://www.instagram.com/bar_ryba_2.0/" target="_blank" rel="noopener" title="Instagram">ig</a>
+    </div>
+  </footer>
+</div><!-- /main -->
+
+<script>
+/* ════════════════════════════
+   CURSOR
+════════════════════════════ */
+const cur = document.getElementById('cur');
+const curR = document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+function animCursor(){
+  rx += (mx - rx) * .14;
+  ry += (my - ry) * .14;
+  cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+  curR.style.left = rx + 'px'; curR.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+
+/* water ripple on click */
+document.addEventListener('click', e => {
+  const r = document.createElement('div');
+  r.className = 'ripple';
+  r.style.left = e.clientX + 'px';
+  r.style.top = e.clientY + 'px';
+  document.body.appendChild(r);
+  setTimeout(()=>r.remove(), 700);
+});
+
+/* ════════════════════════════
+   INTRO SPARKS / BUBBLES
+════════════════════════════ */
+function makeBubbles(){
+  const c = document.getElementById('intro');
+  for(let i=0;i<18;i++){
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const sz = Math.random()*14+4;
+    b.style.cssText = `
+      width:${sz}px;height:${sz}px;
+      left:${Math.random()*100}%;
+      bottom:${Math.random()*40}%;
+      --bx:${(Math.random()-0.5)*80}px;
+      animation-duration:${Math.random()*5+3}s;
+      animation-delay:${Math.random()*4}s;
+    `;
+    c.appendChild(b);
+  }
+}
+function makeWLines(){
+  const c = document.getElementById('introLines');
+  for(let i=0;i<8;i++){
+    const l = document.createElement('div');
+    l.className = 'wline';
+    l.style.cssText = `
+      top:${Math.random()*100}%;
+      animation-duration:${Math.random()*4+3}s;
+      animation-delay:${Math.random()*3}s;
+      opacity:${Math.random()*.4+.1};
+    `;
+    c.appendChild(l);
+  }
+}
+makeBubbles(); makeWLines();
+
+/* ════════════════════════════
+   ENTER SITE
+════════════════════════════ */
+function enter(){
+  const intro = document.getElementById('intro');
+  const main  = document.getElementById('main');
+  intro.classList.add('out');
+  setTimeout(()=>{
+    intro.style.display = 'none';
+    main.classList.add('vis');
+    startWaterCanvas();
+    initReveal();
+    spawnFishParticles();
+  }, 900);
+}
+
+/* Auto-enter after 5s if user doesn't click */
+setTimeout(()=>{
+  if(!document.getElementById('main').classList.contains('vis')) enter();
+}, 5500);
+
+/* ════════════════════════════
+   LANG SWITCH
+════════════════════════════ */
+let curLang = 'cs';
+function setL(l){
+  curLang = l;
+  document.querySelectorAll('[data-l]').forEach(el=>{
+    el.classList.toggle('la', el.dataset.l === l);
+  });
+  document.querySelectorAll('[data-li]').forEach(el=>{
+    el.classList.toggle('la', el.dataset.li === l);
+  });
+  document.querySelectorAll('.lb').forEach(b=>{
+    b.classList.toggle('on', b.textContent.trim().toLowerCase() === l);
+  });
+}
+
+/* ════════════════════════════
+   NAV
+════════════════════════════ */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', ()=>{
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+function toggleMob(){
+  const m = document.getElementById('mob');
+  const b = document.getElementById('brg');
+  m.classList.toggle('on');
+  b.classList.toggle('on');
+}
+
+/* ════════════════════════════
+   TABS
+════════════════════════════ */
+function switchTab(id, btn){
+  document.querySelectorAll('.tc').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('tc-'+id).classList.add('on');
+  btn.classList.add('on');
+}
+
+/* ════════════════════════════
+   SCROLL REVEAL
+════════════════════════════ */
+function initReveal(){
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+  }, {threshold:.12});
+  document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+}
+
+/* ════════════════════════════
+   WATER CANVAS BG
+════════════════════════════ */
+function startWaterCanvas(){
+  const canvas = document.getElementById('wcanvas');
+  const ctx = canvas.getContext('2d');
+  let W,H, t=0;
+  function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<5;i++){
+      const y = H*(0.5+i*.08) + Math.sin(t*0.4+i*1.2)*30;
+      const grad = ctx.createLinearGradient(0,y-40,0,y+40);
+      grad.addColorStop(0,'transparent');
+      grad.addColorStop(.5,`rgba(0,${150+i*15},${160+i*10},${0.04-i*0.005})`);
+      grad.addColorStop(1,'transparent');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0,y);
+      for(let x=0;x<=W;x+=8){
+        const wy = y + Math.sin(x*0.006+t*0.5+i)*18 + Math.sin(x*0.012-t*0.3+i*2)*10;
+        ctx.lineTo(x,wy);
+      }
+      ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+      ctx.fill();
+    }
+    t += 0.015;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ════════════════════════════
+   FISH PARTICLES IN HERO
+════════════════════════════ */
+function spawnFishParticles(){
+  const hero = document.getElementById('hero');
+  const emojis = ['🐟','🐠','🐡','🫧'];
+  setInterval(()=>{
+    const f = document.createElement('div');
+    f.className = 'fp';
+    f.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    const startX = Math.random()*100;
+    f.style.cssText = `
+      left:${startX}%;
+      bottom:${Math.random()*30+5}%;
+      --fx:${(Math.random()-0.5)*200}px;
+      --fy:${-(Math.random()*120+60)}px;
+      animation-duration:${Math.random()*4+3}s;
+      animation-delay:0s;
+      font-size:${Math.random()*10+8}px;
+    `;
+    hero.appendChild(f);
+    setTimeout(()=>f.remove(), 7000);
+  }, 800);
+}
+</script>
+</body>
+</html>in
